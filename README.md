@@ -25,7 +25,7 @@ let rpm = emc2103.fan_rpm()?;
 
 ## Resources
 
-- [EMC2103 product page][product-page]
+- EMC2103 product pages: [EMC2103-1][product-page-1], [EMC2103-2][product-page-2], [EMC2103-4][product-page-4]
 - [EMC2103 datasheet][datasheet]
 
 ## License
@@ -48,5 +48,7 @@ be dual licensed as above, without any additional terms or conditions.
 [docs-image]: https://docs.rs/emc2103/badge.svg
 [docs-link]: https://docs.rs/emc2103/
 [license-image]: https://img.shields.io/badge/license-Apache2.0/MIT-blue.svg
-[product-page]: https://www.microchip.com/en-us/product/EMC2103
-[datasheet]: https://ww1.microchip.com/downloads/aemDocuments/documents/MSLD/ProductDocuments/DataSheets/EMC2103-Data-Sheet-DS20005250A.pdf
+[product-page-1]: https://www.microchip.com/en-us/product/EMC2103-1
+[product-page-2]: https://www.microchip.com/en-us/product/EMC2103-2
+[product-page-4]: https://www.microchip.com/en-us/product/EMC2103-4
+[datasheet]: https://ww1.microchip.com/downloads/en/DeviceDoc/20005250.pdf
