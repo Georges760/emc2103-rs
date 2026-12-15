@@ -10,6 +10,7 @@ Platform-agnostic Rust driver for the Microchip EMC2103 RPM-Based Fan Controller
 - Fan driven by direct PWM setting, by the RPM-based Fan Speed Control algorithm (TACH target), or by the temperature Look-Up Table.
 - Limits, critical limits, alerts and status registers.
 - Blocking (`sync`, default) and `async` APIs from one implementation; `defmt` or `log` logging.
+- With the `model` feature, a model of the device for emulators and tests (see below).
 
 ```rust
 use bounded_integer::BoundedU8;
@@ -21,6 +22,22 @@ emc2103.set_pwm_frequency(PwmBase::Base26kHz, BoundedU8::new(1).unwrap())?;
 emc2103.set_fan_percent(BoundedU8::new(60).unwrap())?;
 let celsius = emc2103.temperature(Channel::External1)?;
 let rpm = emc2103.fan_rpm()?;
+```
+
+## Device model
+
+The `model` feature adds `model::Emc2103`, the EMC2103 as its bus, its pins and its diodes see it, on the [`i2c-target`](https://crates.io/crates/i2c-target) trait: an emulator puts it on its I2C bus, and a test drives it with this driver through `i2c_target::Controller`. Time goes on with `advance`: conversions at the configured rate, digital averaging, fault queue, limits, ALERT and SYS_SHDN (critical limits written once, the TRIP_SET hardware shutdown), the Look-Up Table, and the fan driver in its four modes with the spin up routine, ramp rate control, stall and drive fail detection and the power-up watchdog. The RPM-based Fan Speed Control algorithm is a PID controller of its own on the device's registers: the device's arithmetic is not published.
+
+```rust
+use emc2103::model::{Emc2103, Straps};
+use emc2103::{Channel, Product, DEFAULT_ADDRESS, EMC2103};
+use i2c_target::Controller;
+
+let mut device = Emc2103::new(Product::EMC2103_2_4, Straps::default());
+device.set_temperature(Channel::External1, 52.5);
+device.advance(200_000_000);
+let mut emc2103 = EMC2103::new(Controller::new(DEFAULT_ADDRESS, &mut device))?;
+assert_eq!(emc2103.temperature(Channel::External1)?, 52.5);
 ```
 
 ## Resources

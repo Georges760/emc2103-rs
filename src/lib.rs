@@ -4,6 +4,10 @@
 //! The EMC2103 measures an internal diode and up to three external diodes (one on the EMC2103-1,
 //! three on the EMC2103-2 and EMC2103-4), and drives one fan through a PWM output, either directly,
 //! through its RPM-based Fan Speed Control algorithm, or through its temperature Look-Up Table.
+//!
+//! With the `model` feature, [`model::Emc2103`] is the device itself, for emulators and tests: it
+//! answers the bus as an [`i2c_target::I2cTarget`] and runs its conversions and fan driver as time
+//! goes on.
 
 #![no_std]
 pub(crate) mod fmt;
@@ -12,8 +16,11 @@ mod error;
 use bounded_integer::BoundedU8;
 pub use error::{Error, Result};
 
-#[cfg(not(any(feature = "sync", feature = "async")))]
-compile_error!("You should probably choose at least one of `sync` and `async` features.");
+#[cfg(not(any(feature = "sync", feature = "async", feature = "model")))]
+compile_error!("You should probably choose at least one of `sync`, `async` and `model` features.");
+
+#[cfg(feature = "model")]
+pub mod model;
 
 #[cfg(feature = "sync")]
 use embedded_hal::i2c::ErrorType;
@@ -427,6 +434,7 @@ pub struct ChannelFlags {
 }
 
 impl ChannelFlags {
+    #[cfg(any(feature = "sync", feature = "async"))]
     const fn from_bits(bits: u8) -> Self {
         Self {
             internal: bits & Channel::Internal.mask() != 0,
@@ -1320,7 +1328,7 @@ impl<I: AsyncI2c + AsyncErrorType> AsyncEMC2103<I> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "sync"))]
 mod test {
     extern crate std;
 
